@@ -1,0 +1,54 @@
+---
+import { PFLEGEGELD, PFLEGESACHLEISTUNG, SGB_XI_STAND } from '../data/leistungen';
+const grades = [2,3,4,5] as const;
+const amounts = grades.map(g => [PFLEGEGELD.betrag[g],PFLEGESACHLEISTUNG.betrag[g]]);
+---
+<section id="plan-3" data-values={JSON.stringify(amounts)} class="mt-12" aria-labelledby="plan-3-heading">
+  <h2 id="plan-3-heading" class="font-display text-2xl font-semibold">Ambulante Pflege und Heimkosten vergleichen</h2>
+  <p>Monatsbeispiel für einen vollen Leistungsmonat. Tragen Sie für den Pflegedienst nur Leistungen nach § 36 SGB XI ein. Den Heimanteil übernehmen Sie nach allen Abzügen aus dem Angebot.</p>
+  <div class="fields">
+    <label>Pflegegrad<select name="grade">{grades.map((g,i) => <option value={i}>Grad {g}</option>)}</select></label>
+    <label>Pflegedienst pro Monat (€)<input type="number" required min="0" max="10000000" step="0.01" name="service" value="398" /></label>
+    <label>Weitere private Kosten zu Hause (€)<input type="number" required min="0" max="10000000" step="0.01" name="extra" value="180" /></label>
+    <label>Eigener Heimanteil pro Monat (€)<input type="number" required min="0" max="10000000" step="0.01" name="home" value="2200" /></label>
+  </div>
+  <p>Bei halber Ausschöpfung des Sachleistungsbudgets bleibt die Hälfte des Pflegegelds. Das Pflegegeld wird separat ausgewiesen. Wohnkosten und unbezahlte Pflegezeit sind nur enthalten, soweit Sie diese selbst ansetzen.</p>
+  <p>Datensatz vom {SGB_XI_STAND} · <a href="https://www.gesetze-im-internet.de/sgb_11/__38.html">§ 38 SGB XI</a> · <a href="/pflegeheim-kosten/">Heimkosten nach Bundesland</a></p>
+  <output aria-live="polite"></output>
+  <noscript>Für die Berechnung aktivieren Sie bitte JavaScript.</noscript>
+</section>
+<style>
+  section { border:1px solid color-mix(in srgb,currentColor 22%,transparent); border-radius:1rem; padding:clamp(1rem,3vw,2rem); overflow-wrap:anywhere }
+  section > * + * { margin-top:1rem }
+  .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:1rem }
+  label { display:block; min-width:0; font-size:.95rem }
+  input:not([type=checkbox]),select { width:100%; min-width:0; display:block; padding:.6rem; border:1px solid currentColor; border-radius:.4rem; margin-top:.3rem; background:white; color:#20282b; font-size:1rem }
+  output { display:block; white-space:pre-line; background:color-mix(in srgb,currentColor 6%,transparent); padding:1rem; border-radius:.5rem; line-height:1.75; font-weight:600 }
+  a { text-decoration:underline; text-underline-offset:.2em }
+</style>
+<script is:inline>
+(() => {
+  const panel = document.getElementById('plan-3');
+  const field = name => panel.querySelector('[name="'+name+'"]');
+  const euro = value => value.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+  const show = value => { panel.querySelector('output').textContent = value; };
+  const number = name => field(name).valueAsNumber;
+  const data = JSON.parse(panel.dataset.values || '[]');
+  function update() {
+    if ([...panel.querySelectorAll('input[type=number]')].some(el => !el.validity.valid))
+      return show('Bitte alle Beträge im angegebenen Bereich mit höchstens zwei Nachkommastellen eintragen.');
+    const [cash, limit] = data[field('grade').value];
+    const used = Math.min(number('service'),limit);
+    const rest = cash * (1-used/limit);
+    const own = number('extra') + number('service') - used;
+    show(['Sachleistung: '+euro(used)+' von '+euro(limit),
+      'Verbleibendes Pflegegeld: '+euro(rest),
+      'Private Kosten zu Hause vor Pflegegeld: '+euro(own),
+      'Eigener Heimanteil: '+euro(number('home')),
+      'Differenz (Heim minus zu Hause vor Pflegegeld): '+euro(number('home')-own)].join('\n'));
+  }
+  panel.addEventListener('input',update);
+  panel.addEventListener('change',update);
+  update();
+})();
+</script>

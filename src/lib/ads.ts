@@ -44,5 +44,5 @@ export function adsenseScriptUrl(): string {
  */
 export function adsTxt(): string {
   if (!adsEnabled) return '';
-  return `google.com, ${ADSENSE_CLIENT}, DIRECT, f08c47fec0942fa0\n`;
+  return `google.com, ${ADSENSE_CLIENT.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`;
 }
