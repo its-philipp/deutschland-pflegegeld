@@ -165,7 +165,7 @@ const zeilen: Zeile[] = [
   },
 ];
 
-const titel = `Pflegegeld ${JAHR}: Tabelle aller Pflegegrade`;
+const titel = `Pflegegeld-Tabelle ${JAHR} und Jahresplanung 2027`;
 const beschreibung = `Pflegegeld-Tabelle ${JAHR}: alle Beträge für Pflegegrad 1 bis 5 — Pflegegeld, Sachleistung, Entlastungsbetrag und Pflegeheim, mit Fundstelle im SGB XI.`;
 ---
 
@@ -289,6 +289,29 @@ const beschreibung = `Pflegegeld-Tabelle ${JAHR}: alle Beträge für Pflegegrad 
         ))
       }
     </ul>
+  </section>
+
+  <section class="mt-12 max-w-prose">
+    <h2 class="font-display text-2xl text-ink">Pflegegeld für 2027 planen</h2>
+    <p class="mt-3">So viel ergibt sich bei zwölf vollen Monaten mit gleichem Pflegegrad,
+      unveränderten Sätzen und vollem Pflegegeld. Bei einer Kombinationsleistung rechnen Sie
+      mit dem tatsächlich ausgezahlten Monatsbetrag.</p>
+    <table class="mt-4 w-full text-left tabular-nums">
+      <thead><tr><th scope="col">Pflegegrad</th><th scope="col">Monat</th><th scope="col">12 Monate</th></tr></thead>
+      <tbody>{([2, 3, 4, 5] as const).map(g => {
+        const betrag = PFLEGEGELD.betrag[g];
+        if (betrag === null) throw new Error("Pflegegeld für Grad " + g + " fehlt");
+        return (
+        <tr class="border-t border-rule"><th class="py-2 text-left" scope="row"><a class="underline" href={`/pflegegrad-${g}/`}>{g}</a></th>
+          <td>{euro(betrag)}</td><td>{euro(12 * betrag)}</td></tr>
+      ); })}</tbody>
+    </table>
+    <h3 class="mt-5 font-semibold">Welche Beratungstermine sollte ich einplanen?</h3>
+    <p class="mt-2">Bei Pflegegeldbezug mit Grad 2 bis 5 planen Sie je eine Beratung pro Halbjahr ein,
+      etwa im März und September. Bei Grad 4 und 5 können Sie die Beratung vierteljährlich nutzen.
+      Die erste findet zu Hause statt. Die Möglichkeit, auf Wunsch jede zweite Beratung per Video
+      zu machen, ist bis 31. März 2027 befristet. Klären Sie spätere Termine mit Ihrer Pflegekasse.</p>
+    <p class="mt-2 text-sm"><a class="underline" href="https://www.gesetze-im-internet.de/sgb_11/__37.html">§ 37 Abs. 1 und 3 SGB XI</a> · geprüft am 28.12.2026</p>
   </section>
 
   <section class="mt-12 max-w-prose">
