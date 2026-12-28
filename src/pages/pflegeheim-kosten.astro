@@ -1,4 +1,6 @@
 ---
+import HeimBudget from '../components/HeimBudget';
+import { januar, vergleich } from '../data/eigenanteile';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AdSlot from '../components/AdSlot.astro';
 import Disclaimer from '../components/Disclaimer.astro';
@@ -90,6 +92,16 @@ const stufen = [
   <div class="mt-10">
     <AdSlot />
   </div>
+
+  <section class="mt-10 max-w-prose">
+    <h2 class="font-display text-2xl text-ink">Was hat sich seit Januar 2026 verändert?</h2>
+    <p class="mt-3">Im ersten Heimjahr stieg der monatliche Eigenanteil im Bundesdurchschnitt
+      von {euro(januar(BUND))} auf {euro(BUND.eigenbeteiligung_mit_zuschuss.bis_12_monate)}.
+      Das sind <strong>{euro(BUND.eigenbeteiligung_mit_zuschuss.bis_12_monate - januar(BUND))} mehr pro Monat</strong>.</p>
+    <p class="mt-2 text-sm">vdek · <a class="underline" href={vergleich.januar_grafik}>1. Januar</a>
+      und <a class="underline" href={vergleich.juli_pdf}>1. Juli 2026</a> · geprüft am 28.12.2026</p>
+  </section>
+  <HeimBudget start={BUND.code} client:load />
 
   <h2 class="mt-12 font-display text-2xl text-ink">Eigenanteil nach Bundesland</h2>
   <p class="mt-2 max-w-prose text-ink-soft">

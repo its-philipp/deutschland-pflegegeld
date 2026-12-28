@@ -91,3 +91,19 @@ export function rangErstesJahr(land: LandEigenanteil): number {
   );
   return sortiert.findIndex((l) => l.code === land.code) + 1;
 }
+
+export const vergleich = roh.vergleich;
+export function januar(land: LandEigenanteil) {
+  const werte: Record<string, number> = vergleich.januar_erstes_jahr;
+  const wert = werte[land.code];
+  if (!Number.isFinite(wert)) throw new Error('Januarwert fehlt für ' + land.code);
+  return wert;
+}
+
+export function monatsbetrag(land: LandEigenanteil, vorherigeMonate: number) {
+  const werte = land.eigenbeteiligung_mit_zuschuss;
+  if (vorherigeMonate >= 36) return werte.ab_36_monate;
+  if (vorherigeMonate >= 24) return werte.ab_24_monate;
+  if (vorherigeMonate >= 12) return werte.ab_12_monate;
+  return werte.bis_12_monate;
+}

@@ -1,21 +1,11 @@
 import type { APIRoute } from 'astro';
-import { BUND, EIGENANTEIL_QUELLE, LAENDER, type LandEigenanteil } from '../data/eigenanteile';
+import { januar, vergleich, BUND, EIGENANTEIL_QUELLE, LAENDER, type LandEigenanteil } from '../data/eigenanteile';
 
 /**
  * Die vdek-Ländertabelle als CSV zum Herunterladen.
  *
- * **Warum es diese Datei gibt.** Der vdek veröffentlicht die sechzehn
- * Länderwerte **nur als Grafik** — die PDF-Pressemitteilung führt sie nicht im
- * Text (`_meta.method` im Datensatz sagt das ausdrücklich). Wer sie zitieren
- * will, liest sie vom Bild ab. Dieses Projekt hat sie ohnehin übertragen und
- * rechnerisch gegen sich selbst geprüft; sie danach nur in Seiten zu gießen,
- * hieße, das mühsam Gewonnene wieder in Fließtext einzusperren.
- *
- * Der Anlass steht in `docs/link-prospects-deutschland-pflegegeld-2026-09-12.md`:
- * Eine Redaktion, der man schreibt „ich schicke Ihnen die Tabelle", bekommt
- * eine Bitte um Korrespondenz. Eine Datei, die ohne Rückfrage abrufbar und
- * zitierfähig ist, ist ein Gut. Das ist der Unterschied zwischen Outreach und
- * einem Grund, verlinkt zu werden.
+ * Die Halbjahresvergleiche verwenden die Januar-Grafik und die Juli-Tabelle.
+ * Die beiden vdek-Quellen sind im Export verzeichnet.
  *
  * **Die Quellenangabe steht in der Datei, nicht daneben.** Eine CSV wandert
  * weiter, wird in eine Tabellenkalkulation geladen und taucht Monate später
@@ -46,6 +36,8 @@ const SPALTEN = [
   'Eigenbeteiligung ab 12 Monaten',
   'Eigenbeteiligung ab 24 Monaten',
   'Eigenbeteiligung ab 36 Monaten',
+  'Eigenbeteiligung 1. Jahr Januar 2026',
+  'Aenderung Juli gegen Januar 2026 in Euro',
 ] as const;
 
 /**
@@ -78,6 +70,8 @@ const zeile = (l: LandEigenanteil): string =>
     l.eigenbeteiligung_mit_zuschuss.ab_12_monate,
     l.eigenbeteiligung_mit_zuschuss.ab_24_monate,
     l.eigenbeteiligung_mit_zuschuss.ab_36_monate,
+    januar(l),
+    l.eigenbeteiligung_mit_zuschuss.bis_12_monate - januar(l),
   ]
     .map(feld)
     .join(';');
@@ -90,9 +84,8 @@ export function csv(): string {
     `# Stand: ${q.stand} (veroeffentlicht ${q.veroeffentlicht}, abgerufen ${q.abgerufen})`,
     `# Pressemitteilung: ${q.pressemitteilung}`,
     '# Alle Betraege in Euro je Monat.',
-    '# Die Laendertabelle liegt beim vdek nur als Grafik vor; diese Fassung wurde',
-    '# uebertragen und rechnerisch geprueft (Spaltensummen und Zuschussprozente',
-    '# nach § 43c SGB XI). Massgeblich bleibt die Veroeffentlichung des vdek.',
+    `# Vergleich Januar: ${vergleich.januar_grafik}`,
+    `# Abgleich Juli: ${vergleich.juli_pdf} (geprueft ${vergleich.geprueft})`,
     '# Aufbereitung: deutschland-pflegegeld.de',
   ];
   // Der Bundesdurchschnitt steht als letzte Zeile und nicht als erste: Sortiert

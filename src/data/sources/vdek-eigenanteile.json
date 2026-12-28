@@ -1,4 +1,28 @@
 {
+  "vergleich": {
+    "geprueft": "2026-12-28",
+    "juli_pdf": "https://www.vdek.com/LVen/MVP/Presse/Pressemitteilungen/2026/Eigenanteile-steigen-in-MV-erstmals-ueber-3000-Euro/_jcr_content/par/download_1806582893/file.res/BUND_UND_ALLE_BUNDESLAENDER_eigenanteile_vergleich_07-2026_bundspalte_verkleinert.pdf",
+    "januar_grafik": "https://www.vdek.com/content/dam/vdeksite/LVen/BRE/Presse/Bildarchiv/Pflege-EigenanteilJan26/BUND_UND_ALLE_BUNDESLAENDER_eigenanteile_vergleich_01_2026.jpg",
+    "januar_erstes_jahr": {
+      "BUND": 3245,
+      "BW": 3532,
+      "BY": 3196,
+      "BE": 3227,
+      "BB": 3017,
+      "HB": 3637,
+      "HH": 3284,
+      "HE": 3229,
+      "MV": 2903,
+      "NI": 2903,
+      "NW": 3582,
+      "RP": 3222,
+      "SL": 3601,
+      "SN": 2986,
+      "ST": 2720,
+      "SH": 3037,
+      "TH": 3005
+    }
+  },
   "_meta": {
     "topic": "vdek-eigenanteile",
     "retrieved": "2026-08-03",
