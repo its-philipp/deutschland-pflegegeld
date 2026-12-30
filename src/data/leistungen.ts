@@ -220,3 +220,24 @@ export function leistungszuschlagProzent(grad: Pflegegrad, monate: number): numb
   );
   return stufe ? stufe.prozent : 0;
 }
+
+/** Rechtsänderungen ab 01.01.2027, nicht mit den 2026-Bestandsdaten vermischen. */
+export const PNOG_QUELLE = {
+  fundstelle: 'BGBl. 2026 I Nr. 438, Pflegeneuordnungsgesetz vom 22.12.2026',
+  url: 'https://www.recht.bund.de/bgbl/1/2026/438/regelungstext.pdf?__blob=publicationFile&v=1',
+  abgerufen: '2026-12-30',
+  gilt_ab: '2027-01-01',
+} as const;
+
+export const PNOG_2027 = {
+  // Art. 1 Nr. 41a, § 45b Abs. 1; Art. 1 Nr. 86, § 144 Abs. 8.
+  entlastungQuartal: 393,
+  entlastungGrad1BestandBis: '2028-06-30',
+  // Art. 1 Nr. 32, § 39 Abs. 1 und 6. Die Obergrenze ist kein zweites Budget.
+  ueberbrueckung: 3539,
+  verhinderungObergrenze: { 1: null, 2: 1100, 3: 1650, 4: 2375, 5: 3000 } as ProGrad,
+  // Art. 1 Nr. 33, § 40 Abs. 1: Altersgrenze, Monatsbetrag in Abs. 2 unverändert.
+  hilfsmittelAlterUnter: 25,
+  // Art. 1 Nr. 30, § 37 Abs. 3.
+  videoBis: '2028-06-30',
+} as const;

@@ -4,8 +4,7 @@ import AdSlot from '../components/AdSlot.astro';
 import Disclaimer from '../components/Disclaimer.astro';
 import PflegegradWizard from '../components/PflegegradWizard';
 import { BOGEN, MODUL5, STAND } from '../data/begutachtung';
-// Jahr aus dem Stand der Begutachtungs-Richtlinie, nicht aus der Uhr (lib/jahr.ts).
-import { jahrAus } from '../lib/jahr';
+import { PNOG_QUELLE } from '../data/leistungen';
 
 /**
  * Die Pflegegrad-Selbsteinschätzung (queue task 2.6).
@@ -30,7 +29,7 @@ const module = [
 ---
 
 <BaseLayout
-  title={`Pflegegrad berechnen ${jahrAus(STAND)}: Selbsteinschätzung nach § 15 SGB XI`}
+  title="Pflegegrad berechnen 2026 und 2027: Selbsteinschätzung"
   description="Pflegegrad selbst einschätzen — mit den sechs Modulen des amtlichen Begutachtungsinstruments, ihren Gewichtungen und der Punktrechnung nach § 15 SGB XI."
   path="/pflegegrad-berechnen/"
 >
@@ -45,9 +44,9 @@ const module = [
   <p class="mt-4 max-w-prose text-lg">
     Die Begutachtung durch den Medizinischen Dienst folgt keiner Einschätzung
     nach Gefühl, sondern einem Punktesystem, das im Gesetz steht. Sie können es
-    nachrechnen — mit denselben sechs Modulen, denselben Fragen und denselben
-    Gewichtungen wie das Gutachten.
+    für 2026 und 2027 anhand der sechs Module und gesetzlichen Gewichtungen nachvollziehen. Der Rechner ist eine Orientierung, kein vollständiges Gutachten.
   </p>
+  <p class="mt-4 max-w-prose border-l-2 border-sage pl-4"><strong>Ab 1. Januar 2027:</strong> Die Punktbereiche und die Schwellen für Pflegegrad 1 bis 3 ändern sich. Wählen Sie unten das maßgebliche Datum. Ein bestehender Pflegegrad geht nicht allein wegen der Umstellung verloren. <a class="underline" href={PNOG_QUELLE.url}>§ 142b SGB XI, Pflegeneuordnungsgesetz</a>.</p>
 
   <section class="mt-10">
     <h2 class="font-display text-xl font-semibold">Was viele überrascht</h2>
@@ -109,36 +108,30 @@ const module = [
       <li>Aus Modul 2 und 3 zählt nur der höhere gewichtete Wert.</li>
       <li>Die gewichteten Werte aller Module ergeben zusammen die Gesamtpunkte, höchstens 100.</li>
       <li>
-        Ab 12,5 Punkten beginnt Pflegegrad 1, ab 27 Grad 2, ab 47,5 Grad 3, ab
-        70 Grad 4 und ab 90 Grad 5.
+        Bis Ende 2026 beginnen Pflegegrad 1 bei 12,5, Grad 2 bei 27 und Grad 3 bei 47,5 Punkten. Ab 2027 liegen die Grenzen bei 15, 30 und 50. Grad 4 beginnt weiterhin bei 70, Grad 5 bei 90 Punkten. Auch die Umrechnung von Einzelpunkten in gewichtete Punkte (Module 1, 4 und 6) ändert sich.
       </li>
     </ol>
     <p class="mt-4 text-[15px] text-ink-mute">
       Grundlage: § 15 SGB XI mit den Anlagen 1 und 2 sowie die Richtlinien des
       Medizinischen Dienstes Bund vom 21.08.2024 für die Umrechnung der
-      Häufigkeiten in Modul 5. Stand der Erhebung: {STAND.split('-').reverse().join('.')}.
+      Häufigkeiten in Modul 5. Stand des Fragebogens: {STAND.split('-').reverse().join('.')}. Bewertungsregeln ab 01.01.2027: <a class="underline" href={PNOG_QUELLE.url}>BGBl. 2026 I Nr. 438, Art. 1 Nr. 16, 85, 88</a>, geprüft am 30.12.2026.
     </p>
   </section>
 
   <section class="mt-12 max-w-prose">
     <h2 class="font-display text-xl font-semibold">Wenn die Kasse anders entscheidet</h2>
     <p class="mt-3">
-      Dieses Ergebnis ist eine Einschätzung nach denselben Regeln, nach denen der
-      Medizinische Dienst rechnet — es ist keine Zusage. Entschieden wird nach
+      Dieses Ergebnis ist eine rechnerische Selbsteinschätzung — es ist keine Zusage. Ab 2027 muss auch die Mindestdauer der Pflegebedürftigkeit mit hoher Wahrscheinlichkeit vorliegen (§ 14 Abs. 1); eine Prognose leistet dieser Rechner nicht. Entschieden wird nach
       einer Begutachtung, und die kann anders ausfallen, etwa weil ein Kriterium
       im Gespräch anders bewertet wird. Was dann gilt, steht im Gesetz:
     </p>
     <ul class="mt-4 flex flex-col divide-y divide-rule border-y border-rule">
       <li class="py-3">
-        <p class="font-medium">Die Kasse muss innerhalb von 25 Arbeitstagen entscheiden</p>
+        <p class="font-medium">Die Bescheidfrist: Übergangsregel 2027 beachten</p>
         <p class="mt-1 text-[15px] text-ink-soft">
-          Gerechnet ab Eingang des Antrags, und die Entscheidung ergeht
-          schriftlich. Hält die Kasse die Frist nicht ein, zahlt sie für jede
-          begonnene Woche der Überschreitung 70 Euro an Sie — es sei denn, sie
-          hat die Verzögerung nicht zu vertreten oder Sie sind bereits in
-          vollstationärer Pflege mit mindestens Pflegegrad 2.
+          Regulär gilt eine Frist von 25 Arbeitstagen ab Antragseingang. Vom 01.01. bis 30.04.2027 ist sie nach § 142b Abs. 3 ausgesetzt, außer bei besonders dringlichem Entscheidungsbedarf. Bei einer regulären Fristüberschreitung kann eine Zahlung von 70 Euro je begonnener Woche anfallen; ausgenommen sind u. a. nicht von der Kasse zu vertretende Verzögerungen und vollstationär versorgte Menschen ab Pflegegrad 2. War die Frist schon vor dem 01.01.2027 überschritten, bleibt die bisherige Entschädigungsregel für die Übergangszeit unberührt. Bei dringlichem Bedarf wenden Sie sich an die Pflegekasse.
         </p>
-        <p class="mt-1 text-[14px] text-ink-mute">§ 18c Abs. 1 Satz 1 und Abs. 5 SGB XI</p>
+        <p class="mt-1 text-[14px] text-ink-mute">§ 18c Abs. 1 und 5, <a class="underline" href={PNOG_QUELLE.url}>§ 142b Abs. 3 SGB XI</a></p>
       </li>
       <li class="py-3">
         <p class="font-medium">Das Gutachten kommt mit dem Bescheid</p>

@@ -1,0 +1,38 @@
+---
+import { PNOG_2027 as P, PNOG_QUELLE, PFLEGEHILFSMITTEL_VERBRAUCH, VOLLSTATIONAER_GRAD_1, type Pflegegrad } from '../data/leistungen';
+interface Props { grad?: Pflegegrad }
+const { grad } = Astro.props;
+const euro = (n: number) => n.toLocaleString('de-DE', {style:'currency',currency:'EUR',maximumFractionDigits:0});
+const grade = [2,3,4,5] as const;
+---
+<section class="mt-8 border border-rule bg-paper p-5 sm:p-6" aria-labelledby="pflege-reform-2027">
+  <h2 id="pflege-reform-2027" class="font-display text-xl font-semibold">Was sich am 1. Januar 2027 ändert</h2>
+  {grad ? (
+    <>
+      {grad === 1 ? <p class="mt-3">Wer zu Hause gepflegt wird und am 31.12.2026 bereits Grad 1 hatte, kann den Entlastungsbetrag von bis zu {euro(P.entlastungQuartal)} pro Quartal bis zum 30.06.2028 weiter nutzen; für neue Fälle entfällt dieser Anspruch. Der Pflegeheimzuschuss von {euro(VOLLSTATIONAER_GRAD_1.betrag)} im Monat entfällt ebenfalls für neue Fälle, bleibt aber bei vollstationärer Pflege mit Zuschussbezug im Jahr 2026 geschützt.</p> : <p class="mt-3">Bei häuslicher Pflege in Pflegegrad {grad} bleiben Pflegegeld und Sachleistungen unverändert. Der Entlastungsbetrag beträgt nun bis zu {euro(P.entlastungQuartal)} je Quartal, und der Überbrückungsbetrag bis zu {euro(P.ueberbrueckung)} im Jahr. Davon dürfen bis zu {euro(P.verhinderungObergrenze[grad]!)} für Verhinderungspflege eingesetzt werden. Das ist kein zusätzlicher Betrag.</p>}
+      <p class="mt-3">Verbrauchspflegehilfsmittel ({euro(PFLEGEHILFSMITTEL_VERBRAUCH.betrag)} monatlich) gibt es ab 2027 nur für Pflegebedürftige unter 25 Jahren. <a class="underline" href="/pflegegeld-tabelle/#pflege-reform-2027">Alle Änderungen und Übergangsregeln im Überblick</a>.</p>
+    </>
+  ) : <>
+  <p class="mt-3">Die monatlichen Beträge für Pflegegeld, Pflegesachleistungen und Tages- oder Nachtpflege bleiben 2027 unverändert. Die folgenden Ansprüche ändern sich aber. Die bisherige Tabelle gilt bis 31.12.2026.</p>
+  <dl class="mt-4 divide-y divide-rule border-y border-rule">
+    <div class="py-3">
+      <dt class="font-semibold">Entlastungsbetrag (§ 45b, § 144 Abs. 8 SGB XI)</dt>
+      <dd class="mt-1">Für häusliche Pflege in Grad 2 bis 5: bis zu {euro(P.entlastungQuartal)} pro Kalendervierteljahr, zweckgebunden statt Barauszahlung. Neue Ansprüche werden nicht in spätere Zeiträume übertragen. Für Grad 1 besteht ab 2027 nur bei bereits am 31.12.2026 anerkanntem Pflegegrad 1 ein Übergangsanspruch bis 30.06.2028. Für erstmals ab 2027 eingestufte Menschen in Grad 1 entfällt der Entlastungsbetrag. Altansprüche aus 2026 getrennt prüfen.</dd>
+    </div>
+    <div class="py-3">
+      <dt class="font-semibold">Überbrückungsbetrag (§ 39 SGB XI)</dt>
+      <dd class="mt-1">Für häusliche Pflege in Grad 2 bis 5 bis zu {euro(P.ueberbrueckung)} pro Kalenderjahr für Kurzzeitpflege, Verhinderungspflege und unter Voraussetzungen ambulante Hilfe in akuten Pflegesituationen. Der Höchstbetrag für Verhinderungspflege ist ein Teil dieses Budgets, kein Zusatzbetrag:</dd>
+      <dd><ul class="mt-2 list-disc pl-5">{grade.map(g => <li>Grad {g}: bis zu {euro(P.verhinderungObergrenze[g]!)}</li>)}</ul></dd>
+    </div>
+    <div class="py-3">
+      <dt class="font-semibold">Verbrauchspflegehilfsmittel (§ 40 Abs. 1 und 2 SGB XI)</dt>
+      <dd class="mt-1">Bis zu {euro(PFLEGEHILFSMITTEL_VERBRAUCH.betrag)} im Monat nur noch für Pflegebedürftige unter 25 Jahren. Für andere Pflegehilfsmittel gilt diese Altersgrenze nicht.</dd>
+    </div>
+    <div class="py-3">
+      <dt class="font-semibold">Pflegeheimzuschuss bei Grad 1 (§ 144 Abs. 7 SGB XI)</dt>
+      <dd class="mt-1">Der frühere Zuschuss von {euro(VOLLSTATIONAER_GRAD_1.betrag)} monatlich entfällt für neue Fälle. Für vollstationär versorgte Pflegebedürftige, die den Zuschuss bereits im Jahr 2026 bezogen haben, gilt die bisherige Regelung weiter.</dd>
+    </div>
+  </dl>
+  </>}
+  <p class="mt-3 text-[15px] text-ink-mute">Quelle: <a class="underline" href={PNOG_QUELLE.url}>{PNOG_QUELLE.fundstelle}</a>, Art. 1 Nr. 32, 33, 39, 41a, 86 und Art. 15. Geprüft am 30.12.2026. Zu Ihrem Einzelfall berät die Pflegekasse.</p>
+</section>

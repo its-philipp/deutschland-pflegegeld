@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'preact/hooks';
 import {
   ENTLASTUNGSBETRAG,
+  PNOG_2027,
+  PNOG_QUELLE,
   GEMEINSAMER_JAHRESBETRAG,
   PFLEGEGELD,
   PFLEGESACHLEISTUNG,
@@ -68,8 +70,7 @@ export default function LeistungsRechner({ grad: fixerGrad }: Props) {
         <fieldset>
           <legend class="font-display text-lg text-ink">Welcher Pflegegrad?</legend>
           <p class="mt-1 text-ink-soft">
-            Ab Pflegegrad 2 gibt es Pflegegeld und Sachleistungen. Pflegegrad 1 hat nur den
-            Entlastungsbetrag.
+            Ab Pflegegrad 2 gibt es Pflegegeld und Sachleistungen. Pflegegrad 1 erhält weder Pflegegeld noch Sachleistungen; beim Entlastungsbetrag gelten ab 2027 Übergangsregeln.
           </p>
           <div class="mt-4 flex flex-wrap gap-2">
             {GRADE.map((g) => (
@@ -146,7 +147,7 @@ export default function LeistungsRechner({ grad: fixerGrad }: Props) {
               anerkannte Angebote.
             </span>
           </dt>
-          <dd class="font-display text-xl tabular-nums">{euro(ENTLASTUNGSBETRAG.betrag)}</dd>
+          <dd class="text-right font-display text-lg tabular-nums">{euro(ENTLASTUNGSBETRAG.betrag)} / Monat bis Ende 2026<br />{euro(PNOG_2027.entlastungQuartal)} / Quartal ab 2027</dd>
         </div>
       </dl>
 
@@ -156,11 +157,11 @@ export default function LeistungsRechner({ grad: fixerGrad }: Props) {
           {euro(pflegegeldVoll)}. Tages- oder Nachtpflege gibt es mit{' '}
           {euro(TEILSTATIONAERE_PFLEGE.betrag[grad] ?? 0)} im Monat obendrauf, und für
           Verhinderungs- und Kurzzeitpflege stehen zusammen{' '}
-          {euro(GEMEINSAMER_JAHRESBETRAG.betrag)} im Jahr bereit.
+          {euro(GEMEINSAMER_JAHRESBETRAG.betrag)} im Jahr bis Ende 2026 bereit. Ab 2027 gilt stattdessen der Überbrückungsbetrag ({euro(PNOG_2027.ueberbrueckung)} im Jahr), davon höchstens {euro(PNOG_2027.verhinderungObergrenze[grad] ?? 0)} für Verhinderungspflege; auch Kurzzeitpflege und unter Voraussetzungen ambulante Hilfe in Akutsituationen zählen dazu. <a class="underline" href={PNOG_QUELLE.url}>PNOG, § 39 und § 45b SGB XI</a>.
         </p>
         <p class="mt-3">
           An die Aufteilung sind Sie sechs Monate gebunden (§&nbsp;38 Satz&nbsp;3 SGB&nbsp;XI).
-          Stand der Beträge: {isoToGerman(SGB_XI_STAND)}.
+          Stand der Monatsbeträge: {isoToGerman(SGB_XI_STAND)}; diese bleiben 2027 unverändert. Neue Zusatzleistungen am 30.12.2026 geprüft.
         </p>
       </div>
     </div>

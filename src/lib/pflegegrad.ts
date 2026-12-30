@@ -41,7 +41,7 @@ interface ModulSkala {
   gewichtet: [number, number, number, number, number];
 }
 
-const SKALEN: Record<ModulNummer, ModulSkala> = {
+const SKALEN_2026: Record<ModulNummer, ModulSkala> = {
   1: { grenzen: [1, 3, 5, 9, 15], gewichtet: [0, 2.5, 5, 7.5, 10] },
   2: { grenzen: [1, 5, 10, 16, 33], gewichtet: [0, 3.75, 7.5, 11.25, 15] },
   3: { grenzen: [0, 2, 4, 6, 65], gewichtet: [0, 3.75, 7.5, 11.25, 15] },
@@ -49,6 +49,27 @@ const SKALEN: Record<ModulNummer, ModulSkala> = {
   5: { grenzen: [0, 1, 3, 5, 15], gewichtet: [0, 5, 10, 15, 20] },
   6: { grenzen: [0, 3, 6, 11, 18], gewichtet: [0, 3.75, 7.5, 11.25, 15] },
 };
+
+/** Rechtsstand für den maßgeblichen Tag (§ 142b Abs. 1 SGB XI). */
+export type Rechtsstand = '2026' | '2027';
+
+// PNOG, BGBl. 2026 I Nr. 438, Art. 1 Nr. 88 (Anlage 2), ab 01.01.2027.
+const SKALEN_2027: Record<ModulNummer, ModulSkala> = {
+  ...SKALEN_2026,
+  1: { ...SKALEN_2026[1], grenzen: [1, 3, 6, 9, 15] },
+  4: { ...SKALEN_2026[4], grenzen: [3, 9, 24, 39, 54] },
+  6: { ...SKALEN_2026[6], grenzen: [1, 3, 6, 11, 18] },
+};
+
+const skalen = (stand: Rechtsstand) => stand === '2027' ? SKALEN_2027 : SKALEN_2026;
+
+/** Der Wizard unterstützt die beiden geprüften Kalenderjahre. */
+export function rechtsstandFuerDatum(datum: string): Rechtsstand | null {
+  if (!/^202[67]-\d{2}-\d{2}$/.test(datum)) return null;
+  const d = new Date(datum + 'T00:00:00Z');
+  if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0, 10) !== datum) return null;
+  return datum < '2027-01-01' ? '2026' : '2027';
+}
 
 /** Höchstmögliche Summe der Einzelpunkte je Modul — die Obergrenze aus Anlage 2. */
 export const MODUL_MAXIMUM: Record<ModulNummer, number> = {
@@ -64,8 +85,8 @@ export const MODUL_MAXIMUM: Record<ModulNummer, number> = {
 export type Einzelpunkte = Record<ModulNummer, number>;
 
 /** Der Punktbereich 0–4, in den eine Modulsumme fällt (Anlage 2). */
-export function punktbereich(modul: ModulNummer, summe: number): 0 | 1 | 2 | 3 | 4 {
-  const { grenzen } = SKALEN[modul];
+export function punktbereich(modul: ModulNummer, summe: number, stand: Rechtsstand = '2026'): 0 | 1 | 2 | 3 | 4 {
+  const { grenzen } = skalen(stand)[modul];
   for (let i = 0; i < grenzen.length; i++) {
     if (summe <= grenzen[i]!) return i as 0 | 1 | 2 | 3 | 4;
   }
@@ -75,8 +96,8 @@ export function punktbereich(modul: ModulNummer, summe: number): 0 | 1 | 2 | 3 |
 }
 
 /** Die gewichteten Punkte eines Moduls (Anlage 2). */
-export function gewichtetePunkte(modul: ModulNummer, summe: number): number {
-  return SKALEN[modul].gewichtet[punktbereich(modul, summe)]!;
+export function gewichtetePunkte(modul: ModulNummer, summe: number, stand: Rechtsstand = '2026'): number {
+  return skalen(stand)[modul].gewichtet[punktbereich(modul, summe, stand)]!;
 }
 
 export interface Ergebnis {
@@ -97,7 +118,7 @@ export interface Ergebnis {
  * 27"). Absteigend geprüft, damit die Grenze selbst zum höheren Grad gehört —
  * genau 27,0 Punkte sind Pflegegrad 2, nicht 1.
  */
-const SCHWELLEN: { ab: number; grad: 1 | 2 | 3 | 4 | 5 }[] = [
+const SCHWELLEN_2026: { ab: number; grad: 1 | 2 | 3 | 4 | 5 }[] = [
   { ab: 90, grad: 5 },
   { ab: 70, grad: 4 },
   { ab: 47.5, grad: 3 },
@@ -105,8 +126,14 @@ const SCHWELLEN: { ab: number; grad: 1 | 2 | 3 | 4 | 5 }[] = [
   { ab: 12.5, grad: 1 },
 ];
 
-export function pflegegradAus(gesamtpunkte: number): 0 | 1 | 2 | 3 | 4 | 5 {
-  return SCHWELLEN.find((s) => gesamtpunkte >= s.ab)?.grad ?? 0;
+const SCHWELLEN_2027: typeof SCHWELLEN_2026 = [
+  { ab: 90, grad: 5 }, { ab: 70, grad: 4 }, { ab: 50, grad: 3 },
+  { ab: 30, grad: 2 }, { ab: 15, grad: 1 },
+];
+const schwellen = (stand: Rechtsstand) => stand === '2027' ? SCHWELLEN_2027 : SCHWELLEN_2026;
+
+export function pflegegradAus(gesamtpunkte: number, stand: Rechtsstand = '2026'): 0 | 1 | 2 | 3 | 4 | 5 {
+  return schwellen(stand).find((s) => gesamtpunkte >= s.ab)?.grad ?? 0;
 }
 
 /**
@@ -114,9 +141,10 @@ export function pflegegradAus(gesamtpunkte: number): 0 | 1 | 2 | 3 | 4 | 5 {
  * damit Seite und Rechner nie zwei verschiedene Grenzen nennen. `unter` ist
  * `null` bei Pflegegrad 5, der bis einschließlich 100 reicht.
  */
-export function punktspanne(grad: 1 | 2 | 3 | 4 | 5): { ab: number; unter: number | null } {
-  const i = SCHWELLEN.findIndex((s) => s.grad === grad);
-  return { ab: SCHWELLEN[i]!.ab, unter: i === 0 ? null : SCHWELLEN[i - 1]!.ab };
+export function punktspanne(grad: 1 | 2 | 3 | 4 | 5, stand: Rechtsstand = '2026'): { ab: number; unter: number | null } {
+  const tabelle = schwellen(stand);
+  const i = tabelle.findIndex((s) => s.grad === grad);
+  return { ab: tabelle[i]!.ab, unter: i === 0 ? null : tabelle[i - 1]!.ab };
 }
 
 /**
@@ -127,23 +155,24 @@ export function punktspanne(grad: 1 | 2 | 3 | 4 | 5): { ab: number; unter: numbe
  * als Verschiebung — so kann die eine Schwellentabelle nicht von der anderen
  * abweichen.
  */
-export function pflegegradAusFuerSaeugling(gesamtpunkte: number): 0 | 1 | 2 | 3 | 4 | 5 {
-  const regulaer = pflegegradAus(gesamtpunkte);
+export function pflegegradAusFuerSaeugling(gesamtpunkte: number, stand: Rechtsstand = '2026'): 0 | 1 | 2 | 3 | 4 | 5 {
+  const regulaer = pflegegradAus(gesamtpunkte, stand);
   if (regulaer === 0) return 0;
   return Math.min(regulaer + 1, 5) as 1 | 2 | 3 | 4 | 5;
 }
 
 export function berechne(
   einzelpunkte: Einzelpunkte,
-  optionen: { bisAchtzehnMonate?: boolean } = {},
+  optionen: { bisAchtzehnMonate?: boolean; stand?: Rechtsstand } = {},
 ): Ergebnis {
+  const stand = optionen.stand ?? '2026';
   const gewichtet = {
-    1: gewichtetePunkte(1, einzelpunkte[1]),
-    2: gewichtetePunkte(2, einzelpunkte[2]),
-    3: gewichtetePunkte(3, einzelpunkte[3]),
-    4: gewichtetePunkte(4, einzelpunkte[4]),
-    5: gewichtetePunkte(5, einzelpunkte[5]),
-    6: gewichtetePunkte(6, einzelpunkte[6]),
+    1: gewichtetePunkte(1, einzelpunkte[1], stand),
+    2: gewichtetePunkte(2, einzelpunkte[2], stand),
+    3: gewichtetePunkte(3, einzelpunkte[3], stand),
+    4: gewichtetePunkte(4, einzelpunkte[4], stand),
+    5: gewichtetePunkte(5, einzelpunkte[5], stand),
+    6: gewichtetePunkte(6, einzelpunkte[6], stand),
   } as Record<ModulNummer, number>;
 
   // § 15 Abs. 3 Satz 2 — der höhere der beiden Werte, nicht die Summe.
@@ -157,8 +186,8 @@ export function berechne(
     modul2und3,
     gesamtpunkte,
     pflegegrad: optionen.bisAchtzehnMonate
-      ? pflegegradAusFuerSaeugling(gesamtpunkte)
-      : pflegegradAus(gesamtpunkte),
+      ? pflegegradAusFuerSaeugling(gesamtpunkte, stand)
+      : pflegegradAus(gesamtpunkte, stand),
   };
 }
 

@@ -7,6 +7,8 @@ import PflegegradBadge from '../components/PflegegradBadge.astro';
 import PflegegradSkala from '../components/PflegegradSkala.astro';
 import LeistungsRechner from '../components/LeistungsRechner';
 import AntragVerweis from '../components/AntragVerweis.astro';
+import PflegeReform2027 from '../components/PflegeReform2027.astro';
+import { PNOG_QUELLE } from '../data/leistungen';
 import {
   BERATUNGSBESUCH,
   BEZEICHNUNG,
@@ -33,7 +35,6 @@ import {
   type Leistung,
   type Pflegegrad,
 } from '../data/leistungen';
-import { jahrAus } from '../lib/jahr';
 
 /**
  * Eine Seite je Pflegegrad (queue task 2.5).
@@ -80,8 +81,12 @@ const punkteText =
     ? `${komma(spanne.ab)} bis 100 Gesamtpunkte`
     : `${komma(spanne.ab)} bis unter ${komma(spanne.unter)} Gesamtpunkte`;
 const naechster = grad < 5 ? punktspanne((grad + 1) as Pflegegrad) : null;
+const spanne2027 = punktspanne(grad, '2027');
+const punkte2027 = spanne2027.unter === null ? `${komma(spanne2027.ab)} bis 100` : `${komma(spanne2027.ab)} bis unter ${komma(spanne2027.unter)}`;
+
 // Kinder bis 18 Monate erreichen jeden Grad ab 2 mit der Spanne des Grades darunter.
 const saeugling = grad >= 2 ? punktspanne((grad - 1) as Pflegegrad) : null;
+const saeugling2027 = grad >= 2 ? punktspanne((grad - 1) as Pflegegrad, '2027') : null;
 
 /** One row of the benefits table. `betrag === null` means "kein Anspruch". */
 interface Zeile {
@@ -160,11 +165,10 @@ const geschwister = THEMEN.filter((t) => t.kategorie === 'pflegegrad' && t.slug 
 
 // Die Jahreszahl kommt aus dem Stand des Gesetzestexts, nicht aus der Uhr —
 // Begründung in `lib/jahr.ts`.
-const jahr = jahrAus(SGB_XI_STAND);
-const titel = `Pflegegrad ${grad}: Geld und Leistungen ${jahr}`;
+const titel = `Pflegegrad ${grad}: Geld und Leistungen 2026 und 2027`;
 const beschreibung = hatGeldleistung
-  ? `Pflegegrad ${grad} ${jahr}: ${euro(pflegegeld!)} Pflegegeld oder ${euro(sachleistung!)} Sachleistung im Monat, dazu Entlastungsbetrag und Verhinderungspflege — mit Rechner und Fundstelle.`
-  : `Pflegegrad 1 ${jahr}: kein Pflegegeld, aber Entlastungsbetrag, Pflegehilfsmittel und Zuschüsse fürs Wohnumfeld — was Ihnen zusteht, mit Fundstelle zu jedem Betrag.`;
+  ? `Pflegegrad ${grad} 2026 und 2027: ${euro(pflegegeld!)} Pflegegeld oder ${euro(sachleistung!)} Sachleistung im Monat, dazu Entlastungsbetrag und Verhinderungspflege — mit Rechner und Fundstelle.`
+  : `Pflegegrad 1: kein Pflegegeld; neue Regeln ab 2027 für Entlastungsbetrag, Pflegehilfsmittel und Heimzuschuss.`;
 ---
 
 <BaseLayout title={titel} description={beschreibung} path={`/pflegegrad-${grad}/`}>
@@ -208,27 +212,26 @@ const beschreibung = hatGeldleistung
         Sie erhalten das Pflegegeld, wenn Sie die Pflege selbst organisieren — etwa mit
         Angehörigen. Wählen Sie stattdessen einen ambulanten Pflegedienst, zahlt die
         Kasse <strong>{euro(sachleistung!)}</strong> als Pflegesachleistung; beides lässt
-        sich kombinieren. Dazu kommen {euro(ENTLASTUNGSBETRAG.betrag)} Entlastungsbetrag
-        im Monat.
+        sich kombinieren. Diese beiden Monatsbeträge bleiben 2027 unverändert; beim Entlastungsbetrag und weiteren Leistungen gelten neue Regeln.
       </p>
     ) : (
       <p class="mt-6 max-w-prose text-lg text-ink">
         Bei Pflegegrad 1 gibt es <strong>kein Pflegegeld und keine Pflegesachleistung</strong>. Das
         ist die wichtigste Auskunft dieser Seite, und sie überrascht viele. Was Ihnen zusteht, ist
-        trotzdem nicht nichts: {euro(ENTLASTUNGSBETRAG.betrag)} Entlastungsbetrag im Monat,{' '}
-        {euro(PFLEGEHILFSMITTEL_VERBRAUCH.betrag)} für Pflegehilfsmittel und bis zu{' '}
-        {euro(WOHNUMFELDVERBESSERUNG.je_massnahme)} je Umbaumaßnahme in der Wohnung.
+        trotzdem nicht nichts. Bis zu {euro(WOHNUMFELDVERBESSERUNG.je_massnahme)} je Umbaumaßnahme in der Wohnung bleiben möglich. Der Entlastungsbetrag und Verbrauchspflegehilfsmittel ändern sich ab 2027.
       </p>
     )
   }
+
+  <PflegeReform2027 grad={grad} />
 
   <div class="mt-10">
     <AdSlot />
   </div>
 
-  <h2 class="mt-12 font-display text-2xl text-ink">Alle Leistungen im Überblick</h2>
+  <h2 class="mt-12 font-display text-2xl text-ink">Alle Leistungen bis 31.12.2026 im Überblick</h2>
   <p class="mt-2 max-w-prose text-ink-soft">
-    Jeder Betrag mit der Vorschrift, aus der er stammt. Stand: {datum(SGB_XI_STAND)}, Fassung des
+    Historischer Rechtsstand 2026, Änderungen ab 2027 stehen oben. Stand: {datum(SGB_XI_STAND)}, Fassung des
     SGB XI: {SGB_XI_FASSUNG}.
   </p>
 
@@ -288,13 +291,14 @@ const beschreibung = hatGeldleistung
   <h2 class="mt-14 font-display text-2xl text-ink">Was Pflegegrad {grad} nach dem Gesetz bedeutet</h2>
   <p class="mt-2 max-w-prose text-ink-soft">
     Das Gesetz beschreibt Pflegegrad {grad} als „{BEZEICHNUNG[grad]}". Entscheidend ist der
-    Punktwert aus der Begutachtung: <strong class="text-ink">{punkteText}</strong>.
+    Punktwert aus der Begutachtung: nach den Regeln bis Ende 2026 <strong class="text-ink">{punkteText}</strong>.
     {
       naechster
-        ? ` Ab ${komma(naechster.ab)} Punkten beginnt Pflegegrad ${grad + 1}.`
+        ? ` Nach den damaligen Regeln beginnt Pflegegrad ${grad + 1} ab ${komma(naechster.ab)} Punkten.`
         : ' Höher geht die Skala nicht.'
     }
-    {grad === 1 && ' Unter 12,5 Punkten wird kein Pflegegrad festgestellt.'}
+    {grad === 1 && ' Unter 12,5 Punkten wird nach den Regeln 2026 kein Pflegegrad festgestellt.'}
+    Ab 2027: <strong>{punkte2027} Gesamtpunkte.</strong> {grad === 1 && ' Unter 15 Punkten kein Pflegegrad nach der allgemeinen Punkteskala.'} Maßgeblich ist bei einem neuen Antrag der Antragstag, bei Wiederholungsbegutachtung der Begutachtungstag. Der bisherige Pflegegrad darf nicht allein wegen der neuen Bewertung verloren gehen (§ 142b SGB XI). <a class="underline" href={PNOG_QUELLE.url}>Pflegeneuordnungsgesetz</a>.
   </p>
   <div class="mt-5">
     <PflegegradSkala aktiv={grad} />
@@ -314,7 +318,7 @@ const beschreibung = hatGeldleistung
     saeugling && (
       <p class="mt-5 max-w-prose text-ink-soft">
         Für Kinder bis 18 Monate gilt eine eigene Einstufung, jeweils einen Grad höher:
-        Pflegegrad {grad} schon ab {komma(saeugling.ab)} Punkten.
+        Pflegegrad {grad} schon ab {komma(saeugling.ab)} Punkten nach 2026-Recht, ab {komma(saeugling2027!.ab)} nach 2027-Recht.
       </p>
     )
   }
@@ -348,8 +352,7 @@ const beschreibung = hatGeldleistung
       hatGeldleistung &&
         'Wer statt Pflegegeld einen Pflegedienst nutzt, kann ebenfalls halbjährlich eine Beratung abrufen, muss aber nicht. '
     }
-    Bis einschließlich 31. März 2027 findet auf Wunsch jede zweite Beratung per Videogespräch
-    statt; die erste ist immer zu Hause.
+    Bis einschließlich 30. Juni 2028 findet auf Wunsch jede zweite Beratung per Videogespräch statt; die erste ist immer zu Hause. Ab 2027 können Menschen mit Grad 1 und Pflegegeldbeziehende mit Grad 2 oder 3 in den ersten drei Monaten nach erstmaliger Einstufung bis zu zwei zusätzliche Beratungen nutzen. <a class="underline" href={PNOG_QUELLE.url}>PNOG, Art. 1 Nr. 30</a>.
   </p>
   <p class="mt-2 text-[14px] text-ink-mute">
     <a href={QUELLE_BERATUNGSBESUCH.url} rel="nofollow noopener" target="_blank" class="underline">

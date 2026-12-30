@@ -56,7 +56,7 @@ export const BEZEICHNUNG: Record<Pflegegrad, string> = {
  * verschiedene Regeln haben, die nicht aus einem Betrag bestehen — und eine,
  * die Geld kostet, wer sie übersieht: Ohne den Pflichtbesuch ist das
  * Pflegegeld zu kürzen, im Wiederholungsfall zu entziehen (Abs. 6).
- * Die Videoregel gilt nach Abs. 3 Satz 5 bis einschließlich 31.03.2027.
+ * Die Videoregel wurde durch das PNOG bis einschließlich 30.06.2028 verlängert.
  */
 export const BERATUNGSBESUCH: Record<Pflegegrad, { pflicht: boolean; text: string }> = {
   1: {

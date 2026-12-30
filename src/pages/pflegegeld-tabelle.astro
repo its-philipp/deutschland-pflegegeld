@@ -4,6 +4,8 @@ import AdSlot from '../components/AdSlot.astro';
 import Disclaimer from '../components/Disclaimer.astro';
 import Icon from '../components/Icon.astro';
 import AntragVerweis from '../components/AntragVerweis.astro';
+import PflegeReform2027 from '../components/PflegeReform2027.astro';
+import { PNOG_QUELLE } from '../data/leistungen';
 import { accentFor } from '../data/kategorien';
 import {
   ENTLASTUNGSBETRAG,
@@ -165,8 +167,8 @@ const zeilen: Zeile[] = [
   },
 ];
 
-const titel = `Pflegegeld-Tabelle ${JAHR} und Jahresplanung 2027`;
-const beschreibung = `Pflegegeld-Tabelle ${JAHR}: alle Beträge für Pflegegrad 1 bis 5 — Pflegegeld, Sachleistung, Entlastungsbetrag und Pflegeheim, mit Fundstelle im SGB XI.`;
+const titel = `Pflegegeld-Tabelle 2026 und 2027: Leistungen im Vergleich`;
+const beschreibung = `Pflegegeld-Tabelle ${JAHR} und 2027: Beträge für Pflegegrad 1 bis 5, neue Entlastungsregeln und Überbrückungsbetrag mit Fundstellen.`;
 ---
 
 <BaseLayout title={titel} description={beschreibung} path="/pflegegeld-tabelle/">
@@ -179,7 +181,7 @@ const beschreibung = `Pflegegeld-Tabelle ${JAHR}: alle Beträge für Pflegegrad 
   </p>
 
   <h1 class="mt-3 font-display text-3xl text-ink sm:text-4xl">
-    Pflegegeld {JAHR}: die Tabelle für alle Pflegegrade
+    Pflegegeld 2026 und 2027: Beträge für alle Pflegegrade
   </h1>
 
   <p class="mt-4 max-w-prose text-[17px] text-ink-soft">
@@ -188,6 +190,8 @@ const beschreibung = `Pflegegeld-Tabelle ${JAHR}: alle Beträge für Pflegegrad 
     glauben müssen.
   </p>
 
+  <PflegeReform2027 />
+
   {/* Erlaubte Anzeigenposition: unter dem Einstieg, vor der Tabelle. Nie
       zwischen einer Eingabe und ihrem Ergebnis (root CLAUDE.md). */}
   <div class="mt-8">
@@ -195,9 +199,9 @@ const beschreibung = `Pflegegeld-Tabelle ${JAHR}: alle Beträge für Pflegegrad 
   </div>
 
   <section class="mt-10">
-    <h2 class="font-display text-2xl text-ink">Alle Beträge im Überblick</h2>
+    <h2 class="font-display text-2xl text-ink">Alle Beträge bis 31.12.2026 im Überblick</h2>
     <p class="mt-2 max-w-prose text-[15px] text-ink-mute">
-      Stand: {datum(SGB_XI_STAND)}. Fassung des SGB XI: {SGB_XI_FASSUNG}.
+      Historischer Rechtsstand 2026; für Leistungen ab 2027 gelten die Änderungen oben. Stand: {datum(SGB_XI_STAND)}. Fassung des SGB XI: {SGB_XI_FASSUNG}.
     </p>
 
     {/* Acht Zeilen mal fünf Spalten passen auf kein Telefon. Die Tabelle
@@ -294,7 +298,7 @@ const beschreibung = `Pflegegeld-Tabelle ${JAHR}: alle Beträge für Pflegegrad 
   <section class="mt-12 max-w-prose">
     <h2 class="font-display text-2xl text-ink">Pflegegeld für 2027 planen</h2>
     <p class="mt-3">So viel ergibt sich bei zwölf vollen Monaten mit gleichem Pflegegrad,
-      unveränderten Sätzen und vollem Pflegegeld. Bei einer Kombinationsleistung rechnen Sie
+      den für 2027 unveränderten Pflegegeldsätzen und vollem Pflegegeld. Bei einer Kombinationsleistung rechnen Sie
       mit dem tatsächlich ausgezahlten Monatsbetrag.</p>
     <table class="mt-4 w-full text-left tabular-nums">
       <thead><tr><th scope="col">Pflegegrad</th><th scope="col">Monat</th><th scope="col">12 Monate</th></tr></thead>
@@ -310,8 +314,8 @@ const beschreibung = `Pflegegeld-Tabelle ${JAHR}: alle Beträge für Pflegegrad 
     <p class="mt-2">Bei Pflegegeldbezug mit Grad 2 bis 5 planen Sie je eine Beratung pro Halbjahr ein,
       etwa im März und September. Bei Grad 4 und 5 können Sie die Beratung vierteljährlich nutzen.
       Die erste findet zu Hause statt. Die Möglichkeit, auf Wunsch jede zweite Beratung per Video
-      zu machen, ist bis 31. März 2027 befristet. Klären Sie spätere Termine mit Ihrer Pflegekasse.</p>
-    <p class="mt-2 text-sm"><a class="underline" href="https://www.gesetze-im-internet.de/sgb_11/__37.html">§ 37 Abs. 1 und 3 SGB XI</a> · geprüft am 28.12.2026</p>
+      zu machen, ist bis 30. Juni 2028 befristet. Bei erstmaliger Einstufung in Grad 2 oder 3 und Pflegegeldbezug sind ab 2027 in den ersten drei Monaten bis zu zwei zusätzliche Beratungen möglich. Klären Sie spätere Termine mit Ihrer Pflegekasse.</p>
+    <p class="mt-2 text-sm"><a class="underline" href="https://www.gesetze-im-internet.de/sgb_11/__37.html">§ 37 Abs. 1 und 3 SGB XI</a> · <a class="underline" href={PNOG_QUELLE.url}>PNOG, Art. 1 Nr. 30 und Art. 15</a> · geprüft am 30.12.2026</p>
   </section>
 
   <section class="mt-12 max-w-prose">

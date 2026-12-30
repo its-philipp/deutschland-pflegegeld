@@ -3,6 +3,8 @@ import {
   berechne,
   einzelpunkteModul5,
   massnahmenProTag,
+  punktspanne,
+  rechtsstandFuerDatum,
   TERMIN_FAKTOREN,
   type Einzelpunkte,
 } from '../lib/pflegegrad';
@@ -60,6 +62,8 @@ export default function PflegegradWizard({ bogen, diaetSkala }: Props) {
   );
   const [modul5, setModul5] = useState<Modul5Eingaben>(LEER5);
   const [fertig, setFertig] = useState(false);
+  const [datum, setDatum] = useState('');
+  const stand = rechtsstandFuerDatum(datum);
 
   // Modul 5 sitzt an seiner gesetzlichen Position zwischen Modul 4 und 6.
   const schritte = useMemo(() => {
@@ -106,7 +110,7 @@ export default function PflegegradWizard({ bogen, diaetSkala }: Props) {
     };
   }, [antworten, modul5, bogen]);
 
-  const ergebnis = useMemo(() => berechne(einzelpunkte), [einzelpunkte]);
+  const ergebnis = useMemo(() => stand ? berechne(einzelpunkte, { stand }) : null, [einzelpunkte, stand]);
 
   function waehle(modul: number, index: number, stufe: number) {
     setAntworten((prev) => {
@@ -119,15 +123,16 @@ export default function PflegegradWizard({ bogen, diaetSkala }: Props) {
   const zahl = (n: number) =>
     n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
 
-  if (fertig) {
+  if (fertig && ergebnis && stand) {
     return (
       <div class="rounded-lg border-2 border-sage bg-paper p-6 sm:p-8">
         <h2 class="font-display text-2xl font-semibold">Ihre Einschätzung</h2>
+        <p class="mt-2 text-[15px]">Rechtsstand {stand} · maßgeblicher Tag: {datum.split('-').reverse().join('.')}</p>
 
         {ergebnis.pflegegrad === 0 ? (
           <p class="mt-4 text-lg">
             Die Antworten ergeben <strong>{zahl(ergebnis.gesamtpunkte)} von 100 Punkten</strong>.
-            Unter 12,5 Punkten sieht das Gesetz keine Pflegebedürftigkeit vor — ein Pflegegrad
+            Unter {zahl(punktspanne(1, stand).ab)} Punkten sieht das Gesetz keine Pflegebedürftigkeit vor — ein Pflegegrad
             käme danach nicht in Betracht.
           </p>
         ) : (
@@ -206,6 +211,7 @@ export default function PflegegradWizard({ bogen, diaetSkala }: Props) {
             § 15 Abs. 4 SGB XI, die auch unter 90 Punkten zu Pflegegrad 5 führen können, und
             den Vergleich mit altersentsprechend entwickelten Kindern.
           </p>
+          <p class="mt-2 text-[15px]">Bei bereits nach altem Recht anerkanntem Pflegegrad darf die neue Bewertung allein nicht zu dessen Verlust führen (§ 142b Abs. 2 SGB XI). Das Ergebnis ist kein Vorschlag zur Herabstufung.</p>
         </div>
 
         <button
@@ -227,6 +233,14 @@ export default function PflegegradWizard({ bogen, diaetSkala }: Props) {
 
   return (
     <div class="rounded-lg border border-rule bg-paper p-5 sm:p-7">
+      {schritt === 0 && (
+        <div class="mb-6 border-b border-rule pb-5">
+          <label for="rechtsdatum" class="font-semibold">Maßgebliches Datum (2026 oder 2027)</label>
+          <p id="rechtsdatum-hilfe" class="mt-2 text-[15px] text-ink-mute">Für einen neuen Antrag zählt der Tag der Antragstellung; bei einer Wiederholungsbegutachtung der Tag der Begutachtung. Bei bereits anerkanntem Pflegegrad gilt Bestandsschutz gegen eine Herabstufung allein wegen der neuen Bewertungsregeln (§ 142b SGB XI).</p>
+          <input id="rechtsdatum" aria-describedby="rechtsdatum-hilfe" type="date" min="2026-01-01" max="2027-12-31" required value={datum} onInput={(e) => setDatum(e.currentTarget.value)} class="mt-3 rounded border border-ink p-2" />
+          <p class="mt-2 text-[14px]" role="status">{stand ? `Berechnung nach Rechtsstand ${stand}.` : 'Bitte ein Datum im Jahr 2026 oder 2027 wählen.'}</p>
+        </div>
+      )}
       <p class="text-[14px] text-ink-mute">
         Schritt {schritt + 1} von {schritte.length}
       </p>
@@ -361,8 +375,9 @@ export default function PflegegradWizard({ bogen, diaetSkala }: Props) {
         </button>
         <button
           type="button"
+          disabled={!stand}
           onClick={() => (letzter ? setFertig(true) : setSchritt((s) => s + 1))}
-          class="rounded bg-sage px-5 py-2.5 font-medium text-paper"
+          class="rounded bg-sage px-5 py-2.5 font-medium text-paper disabled:opacity-40"
         >
           {letzter ? 'Einschätzung anzeigen' : 'Weiter'}
         </button>

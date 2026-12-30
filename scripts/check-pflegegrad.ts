@@ -31,6 +31,8 @@ import {
   pflegegradAus,
   pflegegradAusFuerSaeugling,
   punktbereich,
+  punktspanne,
+  rechtsstandFuerDatum,
   punkteSelteneMassnahmen,
   punkteTermine,
   type Einzelpunkte,
@@ -198,6 +200,38 @@ for (const m of MODULE) {
 pruefe('Säugling: 12,5 Punkte sind Pflegegrad 2', 2, pflegegradAusFuerSaeugling(12.5));
 pruefe('Säugling: 90 Punkte bleiben Pflegegrad 5', 5, pflegegradAusFuerSaeugling(90));
 pruefe('Säugling: unter 12,5 Punkten kein Pflegegrad', 0, pflegegradAusFuerSaeugling(12.49));
+
+// PNOG: neue Anlage 2 und Schwellen ab dem maßgeblichen Datum.
+const version2027 = JSON.parse(readFileSync(new URL('../src/data/sources/pflegegrad-begutachtung-2027.json', import.meta.url), 'utf8'));
+for (const m of MODULE) {
+  const quelle = version2027.module[String(m)];
+  for (const [i, [von, bis]] of quelle.punktbereiche.entries()) {
+    for (let summe = von; summe <= bis; summe++) {
+      pruefe(`2027 Modul ${m}: ${summe} Bereich`, i, punktbereich(m, summe, '2027'));
+      pruefe(`2027 Modul ${m}: ${summe} Punkte`, quelle.gewichtete_punkte[i], gewichtetePunkte(m, summe, '2027'));
+    }
+  }
+}
+for (const {grad, ab} of version2027.pflegegrade.schwellen) {
+  pruefe(`2027 ab ${ab}`, grad, pflegegradAus(ab, '2027'));
+  pruefe(`2027 unter ${ab}`, grad - 1, pflegegradAus(ab - 0.01, '2027'));
+  pruefe(`2027 Anzeige ab ${ab}`, ab, punktspanne(grad, '2027').ab);
+  pruefe(`2027 Säugling ab ${ab}`, Math.min(grad + 1, 5), pflegegradAusFuerSaeugling(ab, '2027'));
+}
+pruefe('2027 Säugling unter 15', 0, pflegegradAusFuerSaeugling(14.99, '2027'));
+pruefe('2027 Maximum', 100, berechne(maximum, { stand: '2027' }).gesamtpunkte);
+const grenzfall: Einzelpunkte = {1:6,2:0,3:0,4:10,5:0,6:0};
+for (const [datum, stand, punkte, grad] of [
+  ['2026-12-31','2026',27.5,2], ['2027-01-01','2027',25,1],
+] as const) {
+  pruefe(`Rechtsstand ${datum}`, stand, rechtsstandFuerDatum(datum));
+  const ergebnis = berechne(grenzfall, {stand});
+  pruefe(`Grenzfall ${datum} Punkte`, punkte, ergebnis.gesamtpunkte);
+  pruefe(`Grenzfall ${datum} Grad`, grad, ergebnis.pflegegrad);
+}
+for (const datum of ['', '2027-02-29','2028-01-01','2027-13-01','2025-12-31']) {
+  pruefe(`Datum außerhalb der geprüften Fassung: ${datum}`, null, rechtsstandFuerDatum(datum));
+}
 
 console.log(`Pflegegrad: ${geprueft} Aussagen geprüft, ${fehler.length} Abweichungen`);
 for (const f of fehler) console.error('  ! ' + f);

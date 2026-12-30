@@ -4,8 +4,6 @@ import AdSlot from '../components/AdSlot.astro';
 import Disclaimer from '../components/Disclaimer.astro';
 import NaechsterSchritt from '../components/NaechsterSchritt.astro';
 import { accentFor } from '../data/kategorien';
-import { SGB_XI_STAND } from '../data/leistungen';
-import { jahrAus } from '../lib/jahr';
 
 /**
  * Der Antragsweg als eigene Seite (2026-10-31).
@@ -18,8 +16,8 @@ const akzent = accentFor('antrag');
 ---
 
 <BaseLayout
-  title={`Pflegegrad beantragen ${jahrAus(SGB_XI_STAND)}: Antrag, Begutachtung, Fristen`}
-  description="Pflegegrad beantragen: formlos bei der Pflegekasse, dann Begutachtung und Bescheid binnen 25 Arbeitstagen – mit allen Fristen aus dem SGB XI."
+  title="Pflegegrad beantragen 2026 und 2027: Antrag und Fristen"
+  description="Pflegegrad beantragen: Antrag, Begutachtung, Bescheid und Übergangsregeln zur Frist 2027 nach SGB XI."
   path="/pflegegrad-beantragen/"
 >
   <nav class="text-[14px] text-ink-mute" aria-label="Sie sind hier">
@@ -29,9 +27,7 @@ const akzent = accentFor('antrag');
   <h1 class="mt-3 font-display text-3xl text-ink sm:text-4xl">Pflegegrad beantragen</h1>
 
   <p class="mt-6 max-w-prose text-lg text-ink">
-    Ein Anruf bei der Pflegekasse genügt, und ab dem Tag des Antrags laufen Fristen — für die
-    Kasse, nicht für Sie. Wer sie kennt, wartet nicht länger als nötig und weiß, wann ihm Geld
-    für die Verspätung zusteht.
+    Ein Anruf bei der Pflegekasse genügt. Für die Fristen gelten zwischen Januar und April 2027 besondere Regeln. Beim Erstantrag entscheidet das Antragsdatum über die anzuwendenden Bewertungsregeln, bei Wiederholungsbegutachtung der Begutachtungstag.
   </p>
 
   <div class="mt-10">

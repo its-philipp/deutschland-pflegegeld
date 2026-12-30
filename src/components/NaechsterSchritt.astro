@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import { PNOG_QUELLE } from '../data/leistungen';
 
 /**
  * Der Weg zum Antrag — und die Fristen, die dabei für Sie laufen.
@@ -58,8 +59,9 @@ const schritte = [
   },
   {
     titel: 'Bescheid — und was passiert, wenn er zu spät kommt',
-    text: 'Der schriftliche Bescheid muss innerhalb von 25 Arbeitstagen nach Eingang des Antrags da sein. Kommt er später, zahlt die Pflegekasse 70 Euro für jede begonnene Woche der Fristüberschreitung – außer sie hat die Verzögerung nicht zu vertreten oder Sie leben bereits mit mindestens Pflegegrad 2 in vollstationärer Pflege. Fordert die Kasse noch zwingend nötige Unterlagen an, ist die Frist bis zu deren Eingang unterbrochen. Auf die Frist und die Folgen muss sie Sie nach Antragseingang selbst hinweisen.',
-    fundstelle: '§ 18c Abs. 5 SGB XI',
+    text: 'Regulär gilt eine Frist von 25 Arbeitstagen ab Antragseingang. Vom 1. Januar bis 30. April 2027 ist sie ausgesetzt, außer bei besonders dringlichem Entscheidungsbedarf. Bei einer regulären Fristüberschreitung zahlt die Pflegekasse grundsätzlich 70 Euro je begonnener Woche; Ausnahmen gelten etwa bei nicht von ihr zu vertretender Verzögerung oder vollstationärer Pflege ab Grad 2. Die Entschädigungsregel bleibt für bereits vor dem Jahreswechsel überschrittene Fristen unberührt. Zwingend nötige nachgeforderte Unterlagen unterbrechen die reguläre Frist. Bei dringendem Bedarf wenden Sie sich an die Pflegekasse.',
+    fundstelle: '§ 18c Abs. 1, 5 und 6 sowie § 142b Abs. 3 SGB XI',
+    url: PNOG_QUELLE.url,
   },
   {
     titel: 'Kostenlose Beratung — darauf haben Sie einen Anspruch',
@@ -134,7 +136,7 @@ const anlaufstellen = [
           <div class="min-w-0">
             <h3 class="font-medium text-ink">{s.titel}</h3>
             <p class="mt-1 text-[15px] text-ink-soft">{s.text}</p>
-            <p class="mt-1 text-[14px] text-ink-mute">{s.fundstelle}</p>
+            <p class="mt-1 text-[14px] text-ink-mute">{s.url ? <a class="underline" href={s.url}>{s.fundstelle}</a> : s.fundstelle}</p>
           </div>
         </li>
       ))
